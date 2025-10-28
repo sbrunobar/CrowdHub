@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrowdHub - Visualizar Dados</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="website-container">
+        <header class="main-header">
+            <div class="logo">
+                <img src="images/logo.png" alt="CrowdHub Logo">
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="index.html#como-funciona">Como Funciona</a></li>
+                    <li><a href="index.html#vantagens">Vantagens</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main style="padding: 40px 20px;">
+            <div class="container" style="max-width: 1200px; margin: 0 auto;">
+                <h2 style="text-align: center; margin-bottom: 30px;">Visualizar Dados Cadastrados</h2>
+                
+                <div style="display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;">
+                    <div style="flex: 1; min-width: 500px; max-width: 500px;">
+                        <h3 style="margin-bottom: 20px; color: #4CAF50;">Entregadores Cadastrados</h3>
+                        <div id="entregadores-lista" style="max-height: 500px; overflow-y: auto;">
+                            <!-- Entregadores serão carregados aqui -->
+                            <p style="text-align: center; color: #666;">Carregando entregadores...</p>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 500px; max-width: 500px;">
+                        <h3 style="margin-bottom: 20px; color: #2196F3;">Solicitações de Serviço</h3>
+                        <div id="servicos-lista" style="max-height: 500px; overflow-y: auto;">
+                            <!-- Serviços serão carregados aqui -->
+                            <p style="text-align: center; color: #666;">Carregando serviços...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Função para carregar e exibir entregadores
+        async function carregarEntregadores() {
+            try {
+                const response = await fetch('http://localhost:5000/api/entregadores');
+                
+                if (!response.ok) {
+                    throw new Error(`Erro na requisição: ${response.status}`);
+                }
+                
+                const entregadores = await response.json();
+                const container = document.getElementById('entregadores-lista');
+                
+                if (entregadores.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666;">Nenhum entregador cadastrado.</p>';
+                    return;
+                }
+                
+                // Limpar container
+                container.innerHTML = '';
+                
+                // Criar cards para cada entregador
+                entregadores.forEach(entregador => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style = 'background-color: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);';
+                    
+                    card.innerHTML = `
+                        <h4 style="margin: 0 0 10px 0; color: #4CAF50;">${entregador.nome}</h4>
+                        <p><strong>Email:</strong> ${entregador.email}</p>
+                        <p><strong>Telefone:</strong> ${entregador.telefone}</p>
+                        <p><strong>Veículo:</strong> ${entregador.veiculo}</p>
+                        <p><strong>Área de Atuação:</strong> ${entregador['area-atuacao']}</p>
+                        <p><strong>Status:</strong> <span style="color: ${entregador.status === 'ativo' ? '#4CAF50' : '#f44336'};">${entregador.status}</span></p>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar entregadores:', error);
+                document.getElementById('entregadores-lista').innerHTML = 
+                    '<p style="text-align: center; color: #f44336;">Erro ao carregar dados. Verifique se o backend está rodando.</p>';
+            }
+        }
+        
+        // Função para carregar e exibir serviços
+        async function carregarServicos() {
+            try {
+                const response = await fetch('http://localhost:5000/api/servicos');
+                
+                if (!response.ok) {
+                    throw new Error(`Erro na requisição: ${response.status}`);
+                }
+                
+                const servicos = await response.json();
+                const container = document.getElementById('servicos-lista');
+                
+                if (servicos.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666;">Nenhuma solicitação de serviço cadastrada.</p>';
+                    return;
+                }
+                
+                // Limpar container
+                container.innerHTML = '';
+                
+                // Criar cards para cada serviço
+                servicos.forEach(servico => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style = 'background-color: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);';
+                    
+                    card.innerHTML = `
+                        <h4 style="margin: 0 0 10px 0; color: #2196F3;">${servico.nome}</h4>
+                        <p><strong>Email:</strong> ${servico.email}</p>
+                        <p><strong>Telefone:</strong> ${servico.telefone}</p>
+                        <p><strong>Origem:</strong> ${servico['endereco-origem']}</p>
+                        <p><strong>Destino:</strong> ${servico['endereco-destino']}</p>
+                        <p><strong>Data/Hora:</strong> ${servico['data-entrega']} às ${servico['hora-entrega']}</p>
+                        <p><strong>Descrição:</strong> ${servico['descricao-item']}</p>
+                        <p><strong>Valor:</strong> R$ ${parseFloat(servico['valor-entrega']).toFixed(2)}</p>
+                        <p><strong>Status:</strong> <span style="color: ${servico.status === 'pendente' ? '#FFC107' : (servico.status === 'concluido' ? '#4CAF50' : '#f44336')};">${servico.status}</span></p>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar serviços:', error);
+                document.getElementById('servicos-lista').innerHTML = 
+                    '<p style="text-align: center; color: #f44336;">Erro ao carregar dados. Verifique se o backend está rodando.</p>';
+            }
+        }
+        
+        // Carregar os dados quando a página carregar
+        window.onload = function() {
+            carregarEntregadores();
+            carregarServicos();
+        };
+    </script>
+</body>
+</html>
